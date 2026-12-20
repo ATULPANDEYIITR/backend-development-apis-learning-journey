@@ -66,11 +66,21 @@ SELECT pool_name, COUNT(*) AS configured,
 FROM api_performance_lab.connection_leases
 GROUP BY pool_name;
 
+-- A local product catalogue keeps this lab independent from previous day folders.
+CREATE TABLE IF NOT EXISTS api_performance_lab.product_catalog (
+    sku VARCHAR(40) PRIMARY KEY,
+    product_name VARCHAR(160) NOT NULL
+);
+INSERT INTO api_performance_lab.product_catalog (sku, product_name)
+VALUES ('SKU-1', 'Keyboard'), ('SKU-2', 'Mouse'), ('SKU-3', 'Monitor'),
+       ('SKU-4', 'Dock'), ('SKU-5', 'Webcam')
+ON CONFLICT (sku) DO NOTHING;
+
 -- Batch retrieval uses one set-oriented query rather than one query per item.
-SELECT customer_id, email
-FROM performance_lab.customers
-WHERE customer_id = ANY (ARRAY[1, 2, 3, 4, 5]::bigint[])
-ORDER BY customer_id;
+SELECT sku, product_name
+FROM api_performance_lab.product_catalog
+WHERE sku = ANY (ARRAY['SKU-1', 'SKU-2', 'SKU-3', 'SKU-4', 'SKU-5']::varchar[])
+ORDER BY sku;
 
 -- Record a batch request with a bounded batch size.
 INSERT INTO api_performance_lab.batch_requests

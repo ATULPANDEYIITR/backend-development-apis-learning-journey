@@ -4,6 +4,7 @@
  Run after creating a backend_lab database:
  psql -v ON_ERROR_STOP=1 -U postgres -d backend_lab -f day_119_capstone_production_backend_platform.sql
 */
+CREATE EXTENSION IF NOT EXISTS citext;
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS backend_capstone;
 

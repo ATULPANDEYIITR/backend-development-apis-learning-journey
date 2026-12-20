@@ -81,7 +81,7 @@ createdb -U postgres backend_lab
 psql -v ON_ERROR_STOP=1 -U postgres -d backend_lab -f day_116_advanced_api_performance.sql
 ~~~
 
-The batch query references the customer table created in Day 115. Run the Day 115 SQL file first, or create the equivalent performance_lab.customers table before running this script. Other Day 116 tables are created independently.
+The script creates its own product catalogue for the batch-query example. All Day 116 tables and queries are self-contained and can be run independently.
 
 ## 8. Validation and edge cases
 

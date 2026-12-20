@@ -10,7 +10,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <vector>
+#include <deque>
 
 std::string makeId(std::size_t length) {
     static std::mt19937_64 generator(42);
@@ -29,7 +29,7 @@ struct Span {
 
 class Tracer {
     std::string traceId = makeId(32);
-    std::vector<Span> spans;
+    std::deque<Span> spans;
 public:
     Span& start(const std::string& name, const std::string& service,
                 const Span* parent, double startMs) {

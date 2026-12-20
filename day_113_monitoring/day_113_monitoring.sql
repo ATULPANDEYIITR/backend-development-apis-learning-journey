@@ -56,24 +56,16 @@ VALUES
 ON CONFLICT (service_name, objective_name) DO UPDATE
 SET target_value = EXCLUDED.target_value, unit = EXCLUDED.unit;
 
--- Calculate latency, throughput, error rate, and maximum concurrency saturation.
-WITH ordered AS (
-    SELECT *,
-           PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY latency_ms)
-               OVER (PARTITION BY service_name, route_template) AS p50_ms,
-           PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY latency_ms)
-               OVER (PARTITION BY service_name, route_template) AS p95_ms
-    FROM monitoring_lab.metric_samples
-)
+-- Ordered-set percentiles are aggregate expressions grouped by service and route.
 SELECT service_name, route_template, COUNT(*) AS request_count,
        ROUND(COUNT(*) / 10.0, 2) AS requests_per_second,
-       MAX(p50_ms) AS p50_latency_ms,
-       MAX(p95_ms) AS p95_latency_ms,
+       PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY latency_ms) AS p50_latency_ms,
+       PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_latency_ms,
        ROUND(100.0 * COUNT(*) FILTER (WHERE status_code >= 500) / COUNT(*), 2)
            AS error_rate_percent,
        ROUND(MAX(100.0 * active_requests / request_capacity), 2)
            AS max_saturation_percent
-FROM ordered
+FROM monitoring_lab.metric_samples
 GROUP BY service_name, route_template;
 
 -- Store alert events from the current sample window.
